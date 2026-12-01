@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "clean": "next clean"
+    "test": "node --test",
+    "clean": "next clean",
+    "chemx:mcp": "chemx mcp",
+    "chemx:verify": "chemx verify",
+    "chemx:test": "chemx test",
+    "chemx:typecheck": "chemx typecheck"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -29,6 +34,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "chemx": "^26.9.24-393",
     "eslint": "9.39.1",
     "eslint-config-next": "16.0.8",
     "firebase-tools": "^15.0.0",

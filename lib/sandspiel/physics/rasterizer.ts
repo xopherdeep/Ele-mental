@@ -3,7 +3,8 @@
  */
 export const RASTERIZER_CODE = `
 function render() {
-  const bg = rgbToAbgr(15, 17, 26);
+  const bgR = 15, bgG = 17, bgB = 26;
+  const bg = rgbToAbgr(bgR, bgG, bgB);
 
   if (viewMode === 'thermal') {
     for (let i = 0; i < size; i++) {
@@ -16,7 +17,7 @@ function render() {
     return;
   }
 
-  // Natural pixel art rendering with thermal incandescence
+  // Natural pixel art rendering with thermal incandescence and soft translucency
   for (let i = 0; i < size; i++) {
     const type = types[i];
     if (type === 0) {
@@ -27,13 +28,13 @@ function render() {
     const baseCol = elColors[type];
     const variance = elColorVariance[type];
     const temp = temps[i];
+    const op = elOpacity[type];
 
-    if (variance > 0 || temp > 400) {
+    if (variance > 0 || temp > 400 || op < 1.0) {
       const hash = variance > 0
         ? (((i * 1103515245 + 12345) & 0x7FFFFFFF) % (variance * 2 + 1) - variance)
         : 0;
 
-      let a = (baseCol >> 24) & 0xFF;
       let b = (baseCol >> 16) & 0xFF;
       let g = (baseCol >> 8) & 0xFF;
       let r = baseCol & 0xFF;
@@ -49,7 +50,28 @@ function render() {
         g = Math.min(255, g + Math.floor(heatBoost * 0.4));
       }
 
-      pixelBuffer[i] = rgbToAbgr(r, g, b, a);
+      // Translucency & vapor dissipation (soft hazy steam/gases)
+      if (op < 1.0) {
+        let alpha = op;
+        const maxLife = elDefaultLife[type];
+        if (maxLife > 0 && life[i] > 0) {
+          const fade = Math.min(1.0, life[i] / (maxLife * 0.65));
+          alpha = op * (0.35 + 0.65 * fade);
+        }
+        if (type === 32) {
+          // Steam: preserve brilliant, fluffy cloud-white luminosity without dimming into dark grey
+          const vaporLuma = Math.max(228, Math.round(255 - (1.0 - alpha) * 25));
+          r = vaporLuma;
+          g = Math.min(255, vaporLuma + 2);
+          b = Math.min(255, vaporLuma + 4);
+        } else {
+          r = Math.round(r * alpha + bgR * (1 - alpha));
+          g = Math.round(g * alpha + bgG * (1 - alpha));
+          b = Math.round(b * alpha + bgB * (1 - alpha));
+        }
+      }
+
+      pixelBuffer[i] = rgbToAbgr(r, g, b, 255);
     } else {
       pixelBuffer[i] = baseCol;
     }
@@ -207,17 +229,23 @@ self.onmessage = function (e) {
       outBuffer.set(pixelBuffer);
 
       let inspect = null;
-      if (msg.inspectX !== undefined && msg.inspectY !== undefined) {
-        const ix = Math.max(0, Math.min(width - 1, Math.floor(msg.inspectX)));
-        const iy = Math.max(0, Math.min(height - 1, Math.floor(msg.inspectY)));
-        const iIdx = iy * width + ix;
+      const isInspectRequested =
+        msg.inspectX !== undefined &&
+        msg.inspectY !== undefined &&
+        msg.inspectX >= 0 &&
+        msg.inspectY >= 0;
+
+      if (isInspectRequested) {
+        const clampedX = Math.max(0, Math.min(width - 1, Math.floor(msg.inspectX)));
+        const clampedY = Math.max(0, Math.min(height - 1, Math.floor(msg.inspectY)));
+        const inspectIndex = clampedY * width + clampedX;
         inspect = {
-          x: ix,
-          y: iy,
-          elementId: types[iIdx],
-          temp: temps[iIdx],
-          vx: vx[iIdx],
-          vy: vy[iIdx]
+          x: clampedX,
+          y: clampedY,
+          elementId: types[inspectIndex],
+          temp: temps[inspectIndex],
+          vx: vx[inspectIndex],
+          vy: vy[inspectIndex]
         };
       }
 

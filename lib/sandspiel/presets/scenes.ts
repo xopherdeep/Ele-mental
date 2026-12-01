@@ -21,7 +21,10 @@ export const PRESET_SCENES: PresetScene[] = [
         for (let x = 0; x < w; x++) {
           const idx = y * w + x;
           temps[idx] = 22;
-          if (x === 0 || x === w - 1 || y === 0 || y === h - 1) {
+          const isHorizontalBoundary = x === 0 || x === w - 1;
+          const isVerticalBoundary = y === 0 || y === h - 1;
+          const isBoundary = isHorizontalBoundary || isVerticalBoundary;
+          if (isBoundary) {
             types[idx] = wallId;
           }
         }
@@ -98,6 +101,83 @@ export const PRESET_SCENES: PresetScene[] = [
       for (let x = beakers[0].x0 + 6; x < beakers[0].x1 - 6; x++) {
         types[(beakerBottom + 2) * w + x] = heaterId;
         temps[(beakerBottom + 2) * w + x] = 450;
+      }
+
+      return { types, temps };
+    },
+  },
+  {
+    id: 'communicating_vessels',
+    name: 'Hydrostatic U-Tube & Vessels',
+    category: 'physics',
+    description: 'Demonstrates Pascal\'s hydrostatic pressure law. Water in a tall reservoir pushes through a bottom conduit to equalize with a connected chamber.',
+    setup: (w: number, h: number) => {
+      const types = new Uint8Array(w * h);
+      const temps = new Int16Array(w * h);
+      temps.fill(20);
+
+      const wallId = idOf('wall', 1);
+      const glassId = idOf('glass', 3);
+      const waterId = idOf('water', 10);
+
+      // Outer boundary
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const isHorizontalBoundary = x === 0 || x === w - 1;
+          const isVerticalBoundary = y === 0 || y === h - 1;
+          const isBoundary = isHorizontalBoundary || isVerticalBoundary;
+          if (isBoundary) {
+            types[y * w + x] = wallId;
+          }
+        }
+      }
+
+      const floorY = Math.floor(h * 0.82);
+      const conduitTopY = Math.floor(h * 0.72);
+      const leftColX0 = Math.floor(w * 0.15);
+      const leftColX1 = Math.floor(w * 0.35);
+      const rightColX0 = Math.floor(w * 0.65);
+      const rightColX1 = Math.floor(w * 0.85);
+
+      // Floor base
+      for (let y = floorY; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          types[y * w + x] = glassId;
+        }
+      }
+
+      // Outer walls of vessels
+      for (let y = Math.floor(h * 0.2); y <= floorY; y++) {
+        types[y * w + leftColX0] = glassId;
+        types[y * w + rightColX1] = glassId;
+      }
+
+      // Inner divider wall above conduit
+      for (let y = Math.floor(h * 0.2); y <= conduitTopY; y++) {
+        for (let x = leftColX1; x <= rightColX0; x++) {
+          types[y * w + x] = glassId;
+        }
+      }
+
+      // Water in bottom conduit
+      for (let y = conduitTopY + 1; y < floorY; y++) {
+        for (let x = leftColX0 + 1; x < rightColX1; x++) {
+          types[y * w + x] = waterId;
+        }
+      }
+
+      // Left chamber filled high (y = 0.32)
+      for (let y = Math.floor(h * 0.32); y <= conduitTopY; y++) {
+        for (let x = leftColX0 + 1; x < leftColX1; x++) {
+          types[y * w + x] = waterId;
+        }
+      }
+
+      // Right chamber filled low (y = 0.68)
+      for (let y = Math.floor(h * 0.68); y <= conduitTopY; y++) {
+        for (let x = rightColX0 + 1; x < rightColX1; x++) {
+          types[y * w + x] = waterId;
+        }
       }
 
       return { types, temps };

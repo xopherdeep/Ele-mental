@@ -73,11 +73,14 @@ export const ElementBottomSheet: React.FC<ElementBottomSheetProps> = ({
   return (
     <div
       id="element-bottom-sheet-backdrop"
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex flex-col justify-end"
       onClick={onClose}
     >
       <div
         id="element-bottom-sheet-container"
+        role="document"
         className="bg-[#10131e] border-t border-[#252b3e] rounded-t-2xl shadow-2xl max-h-[82vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
         onClick={(e) => e.stopPropagation()}
       >

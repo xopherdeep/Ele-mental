@@ -1,5 +1,4 @@
 import React, { useRef, useEffect } from 'react';
-import { SimulationEngine } from '../../lib/sandspiel/simulation-engine';
 
 export interface SandboxCanvasProps {
   onCanvasReady: (canvas: HTMLCanvasElement) => void;
@@ -19,32 +18,39 @@ export const SandboxCanvas: React.FC<SandboxCanvasProps> = ({
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onCanvasReadyRef = useRef(onCanvasReady);
+
+  useEffect(() => {
+    onCanvasReadyRef.current = onCanvasReady;
+  }, [onCanvasReady]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const hasCanvas = Boolean(canvas);
+    if (!hasCanvas) return;
 
-    onCanvasReady(canvas);
+    onCanvasReadyRef.current(canvas!);
 
     const preventTouch = (e: TouchEvent) => {
       e.preventDefault();
     };
 
-    canvas.addEventListener('touchstart', preventTouch, { passive: false });
-    canvas.addEventListener('touchmove', preventTouch, { passive: false });
+    canvas!.addEventListener('touchstart', preventTouch, { passive: false });
+    canvas!.addEventListener('touchmove', preventTouch, { passive: false });
 
     return () => {
-      canvas.removeEventListener('touchstart', preventTouch);
-      canvas.removeEventListener('touchmove', preventTouch);
+      canvas!.removeEventListener('touchstart', preventTouch);
+      canvas!.removeEventListener('touchmove', preventTouch);
     };
-  }, [onCanvasReady]);
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
+    const hasCanvas = Boolean(canvas);
+    if (!hasCanvas) return;
+    canvas!.setPointerCapture(e.pointerId);
 
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvas!.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     onPointerDown(x, y);
@@ -52,9 +58,10 @@ export const SandboxCanvas: React.FC<SandboxCanvasProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const hasCanvas = Boolean(canvas);
+    if (!hasCanvas) return;
 
-    const rect = canvas.getBoundingClientRect();
+    const rect = canvas!.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     onPointerMove(x, y);
@@ -62,11 +69,11 @@ export const SandboxCanvas: React.FC<SandboxCanvasProps> = ({
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    try {
-      canvas.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore
+    const hasCanvas = Boolean(canvas);
+    if (!hasCanvas) return;
+    const hasCapturedPointer = canvas!.hasPointerCapture(e.pointerId);
+    if (hasCapturedPointer) {
+      canvas!.releasePointerCapture(e.pointerId);
     }
     onPointerUp();
   };

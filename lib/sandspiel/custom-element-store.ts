@@ -28,8 +28,10 @@ class CustomElementStore {
       if (storedRxs) {
         this.customReactions = JSON.parse(storedRxs);
       }
-    } catch (e) {
-      console.error('Failed to load custom elements from storage', e);
+    } catch {
+      this.customElements = [];
+      this.customReactions = [];
+      this.nextId = 64;
     }
   }
 
@@ -38,8 +40,9 @@ class CustomElementStore {
     try {
       localStorage.setItem(STORAGE_KEY_ELEMENTS, JSON.stringify(this.customElements));
       localStorage.setItem(STORAGE_KEY_REACTIONS, JSON.stringify(this.customReactions));
-    } catch (e) {
-      console.error('Failed to save custom elements to storage', e);
+    } catch {
+      this.notify();
+      return;
     }
     this.notify();
   }

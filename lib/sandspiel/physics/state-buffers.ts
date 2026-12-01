@@ -40,6 +40,7 @@ const elFreezeProd = new Uint8Array(MAX_ELEMENTS);
 const elDefaultLife = new Uint8Array(MAX_ELEMENTS);
 const elColors = new Uint32Array(MAX_ELEMENTS);
 const elColorVariance = new Uint8Array(MAX_ELEMENTS);
+const elOpacity = new Float32Array(MAX_ELEMENTS);
 
 let reactionMap = new Map();
 
@@ -77,6 +78,7 @@ function initRegistry(elements, reactions) {
   elDefaultLife.fill(0);
   elColors.fill(0);
   elColorVariance.fill(0);
+  elOpacity.fill(1.0);
   reactionMap.clear();
 
   const keyToId = new Map();
@@ -97,6 +99,7 @@ function initRegistry(elements, reactions) {
     elFreezePoint[id] = el.freezingPoint != null ? el.freezingPoint : -9999;
     elDefaultLife[id] = el.life || 0;
     elColorVariance[id] = el.colorVariance || 0;
+    elOpacity[id] = el.opacity != null ? el.opacity : 1.0;
 
     const [r, g, b] = el.color;
     elColors[id] = rgbToAbgr(r, g, b);

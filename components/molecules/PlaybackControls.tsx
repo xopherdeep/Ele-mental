@@ -50,14 +50,7 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
         <span>{isPaused ? 'Run' : 'Pause'}</span>
       </Button>
 
-      <Button
-        id="sim-step-btn"
-        size="sm"
-        variant="ghost"
-        disabled={!isPaused}
-        onClick={onStep}
-        title="Step 1 frame forward (when paused)"
-      >
+      <Button id="sim-step-btn" size="sm" variant="ghost" disabled={!isPaused} onClick={onStep} title="Step 1 frame forward">
         <StepForward className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">Step</span>
       </Button>
@@ -79,14 +72,11 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           </button>
         ))}
       </div>
-
       <div className="h-6 w-px bg-[#262c3e]" />
-
       <Button id="sim-gravity-toggle" size="sm" variant="ghost" onClick={onToggleGravity} title="Cycle gravity vector">
         <Compass className="w-3.5 h-3.5 text-blue-400" />
         <span>{GRAVITY_LABELS[gravityMode]}</span>
       </Button>
-
       <Button
         id="sim-view-mode-toggle"
         size="sm"

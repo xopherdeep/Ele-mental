@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { ElementDefinition, ElementCategory, BrushShape } from '../../lib/sandspiel/types';
 import { useSandspielSimulation } from '../../hooks/useSandspielSimulation';
+import { useStudioModals } from '../../hooks/useStudioModals';
+import { useStudioShortcuts } from '../../hooks/useStudioShortcuts';
 import { StudioHeader } from '../molecules/StudioHeader';
 import { QuickGuideDrawer } from '../molecules/QuickGuideDrawer';
 import { SandboxCanvas } from '../organisms/SandboxCanvas';
@@ -11,86 +13,62 @@ import { InspectorCard } from '../molecules/InspectorCard';
 import { ElementPalette } from '../organisms/ElementPalette';
 import { CustomElementModal } from '../organisms/CustomElementModal';
 import { PresetLibraryModal } from '../organisms/PresetLibraryModal';
-import { BrushEraserFab } from '../molecules/BrushEraserFab';
+import { BrushEraserFab } from '../organisms/BrushEraserFab';
 import { MobileInspectHUD } from '../molecules/MobileInspectHUD';
 import { MobileCategoryToolbar } from '../organisms/MobileCategoryToolbar';
 import { ElementBottomSheet } from '../organisms/ElementBottomSheet';
-import { TapeDeckTransport } from '../molecules/TapeDeckTransport';
+import { TapeDeckTransport } from '../organisms/TapeDeckTransport';
 
 export const SandspielStudio: React.FC = () => {
-  const { state, actions } = useSandspielSimulation();
+  const [state, actions] = useSandspielSimulation();
+  const [modals, modalActions] = useStudioModals();
 
-  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
-  const [elementToEdit, setElementToEdit] = useState<ElementDefinition | null>(null);
-  const [isPresetModalOpen, setIsPresetModalOpen] = useState(false);
-  const [showQuickGuide, setShowQuickGuide] = useState(false);
+  useStudioShortcuts({
+    isPaused: state.isPaused,
+    isEraser: state.isEraser,
+    viewMode: state.viewMode,
+    brushSize: state.brushSize,
+    togglePause: actions.togglePause,
+    stepOnce: actions.stepOnce,
+    clearCanvas: actions.clearCanvas,
+    setIsEraser: actions.setIsEraser,
+    changeViewMode: actions.changeViewMode,
+    setBrushSize: actions.setBrushSize,
+  });
 
-  const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
-  const [bottomSheetCategory, setBottomSheetCategory] = useState<ElementCategory | 'all'>('powder');
-  const [showMobileInspector, setShowMobileInspector] = useState(false);
+  const handleSelectElement = useCallback(
+    (element: ElementDefinition) => {
+      actions.setIsEraser(false);
+      actions.setSelectedElement(element);
+    },
+    [actions]
+  );
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const targetTag = (e.target as HTMLElement)?.tagName;
-      const isInputActive = ['INPUT', 'TEXTAREA', 'SELECT'].includes(targetTag);
-      if (isInputActive) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        actions.togglePause();
-      } else if (e.key === 's' || e.key === 'S') {
-        if (state.isPaused) actions.stepOnce();
-      } else if (e.key === 'c' || e.key === 'C') {
-        actions.clearCanvas();
-      } else if (e.key === 'e' || e.key === 'E') {
-        actions.setIsEraser(!state.isEraser);
-      } else if (e.key === 't' || e.key === 'T') {
-        actions.changeViewMode(state.viewMode === 'natural' ? 'thermal' : 'natural');
-      } else if (e.key === '[') {
-        actions.setBrushSize(Math.max(1, state.brushSize - 1));
-      } else if (e.key === ']') {
-        actions.setBrushSize(Math.min(20, state.brushSize + 1));
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [actions, state.isPaused, state.isEraser, state.viewMode, state.brushSize]);
-
-  const handleOpenCategorySheet = (category: ElementCategory | 'all') => {
-    setBottomSheetCategory(category);
-    setIsBottomSheetOpen(true);
-  };
-
-  const handleSelectElement = (element: ElementDefinition) => {
-    actions.setIsEraser(false);
-    actions.setSelectedElement(element);
-  };
-
-  const activeDisplayElement = state.isEraser ? state.eraserElement : state.selectedElement;
+  const activeDisplayElement =
+    state.isEraser && state.eraserElement ? state.eraserElement : state.selectedElement;
 
   return (
     <div className="h-[100dvh] lg:h-auto min-h-screen bg-[#0a0c13] text-[#e4e7f5] flex flex-col font-sans selection:bg-blue-600/40 overflow-hidden lg:overflow-visible">
       <StudioHeader
         ambientTemp={state.ambientTemp}
-        showInspector={showMobileInspector}
-        showQuickGuide={showQuickGuide}
+        showInspector={modals.showMobileInspector}
+        showQuickGuide={modals.showQuickGuide}
         onAdjustAmbientTemp={actions.adjustAmbientTemp}
-        onToggleInspector={() => setShowMobileInspector((prev) => !prev)}
-        onOpenPresets={() => setIsPresetModalOpen(true)}
-        onToggleGuide={() => setShowQuickGuide((prev) => !prev)}
+        onToggleInspector={modalActions.toggleMobileInspector}
+        onOpenPresets={modalActions.openPresetModal}
+        onToggleGuide={modalActions.toggleQuickGuide}
       />
 
-      <QuickGuideDrawer isOpen={showQuickGuide} />
+      <QuickGuideDrawer isOpen={modals.showQuickGuide} />
 
       <main className="flex-1 min-h-0 w-full flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:p-4 lg:max-w-[1600px] lg:mx-auto lg:items-start overflow-hidden lg:overflow-visible">
         <section className="flex-1 min-h-0 lg:col-span-8 flex flex-col justify-between lg:justify-start gap-2 p-2 lg:p-0 relative overflow-hidden lg:overflow-visible">
-          {showMobileInspector && (
+          {modals.showMobileInspector && (
             <div className="lg:hidden">
               <MobileInspectHUD
                 data={state.inspectorData}
                 stats={state.stats}
-                onClose={() => setShowMobileInspector(false)}
+                onClose={modalActions.closeMobileInspector}
               />
             </div>
           )}
@@ -147,10 +125,7 @@ export const SandspielStudio: React.FC = () => {
             elements={state.allElements}
             selectedElement={activeDisplayElement}
             onSelectElement={handleSelectElement}
-            onOpenCustomElementModal={(elToEdit) => {
-              setElementToEdit(elToEdit || null);
-              setIsCustomModalOpen(true);
-            }}
+            onOpenCustomElementModal={modalActions.openCustomModal}
           />
         </section>
       </main>
@@ -159,32 +134,26 @@ export const SandspielStudio: React.FC = () => {
         <MobileCategoryToolbar
           elements={state.allElements}
           selectedElement={activeDisplayElement}
-          onOpenCategorySheet={handleOpenCategorySheet}
+          onOpenCategorySheet={modalActions.openCategorySheet}
         />
       </div>
 
       <ElementBottomSheet
-        isOpen={isBottomSheetOpen}
-        category={bottomSheetCategory}
-        onCategoryChange={setBottomSheetCategory}
+        isOpen={modals.isBottomSheetOpen}
+        category={modals.bottomSheetCategory}
+        onCategoryChange={modalActions.setBottomSheetCategory}
         elements={state.allElements}
         selectedElement={activeDisplayElement}
         onSelectElement={handleSelectElement}
-        onOpenCustomElementModal={(elToEdit) => {
-          setElementToEdit(elToEdit || null);
-          setIsCustomModalOpen(true);
-        }}
-        onClose={() => setIsBottomSheetOpen(false)}
+        onOpenCustomElementModal={modalActions.openCustomModal}
+        onClose={modalActions.closeCategorySheet}
       />
 
       <CustomElementModal
-        isOpen={isCustomModalOpen}
-        elementToEdit={elementToEdit}
+        isOpen={modals.isCustomModalOpen}
+        elementToEdit={modals.elementToEdit}
         allElements={state.allElements}
-        onClose={() => {
-          setIsCustomModalOpen(false);
-          setElementToEdit(null);
-        }}
+        onClose={modalActions.closeCustomModal}
         onSave={(newEl) => {
           actions.setSelectedElement(newEl);
           actions.setIsEraser(false);
@@ -192,8 +161,8 @@ export const SandspielStudio: React.FC = () => {
       />
 
       <PresetLibraryModal
-        isOpen={isPresetModalOpen}
-        onClose={() => setIsPresetModalOpen(false)}
+        isOpen={modals.isPresetModalOpen}
+        onClose={modalActions.closePresetModal}
         onSelectPreset={actions.loadPreset}
       />
 
@@ -206,7 +175,7 @@ export const SandspielStudio: React.FC = () => {
         stats={state.stats}
         onTogglePause={actions.togglePause}
         onStep={actions.stepOnce}
-        onOpenPresets={() => setIsPresetModalOpen(true)}
+        onOpenPresets={modalActions.openPresetModal}
         onCycleSpeed={() => {
           const speeds = [1, 2, 4];
           const currentIndex = speeds.indexOf(state.simSpeed);

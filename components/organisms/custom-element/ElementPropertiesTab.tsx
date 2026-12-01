@@ -104,7 +104,8 @@ export const ElementPropertiesTab: React.FC<ElementPropertiesTabProps> = ({
             onChange={(e) => {
               const st = e.target.value as ElementState;
               setState(st);
-              if (st === 'powder' || st === 'liquid' || st === 'gas' || st === 'solid') {
+              const isStandardCategory = st === 'powder' || st === 'liquid' || st === 'gas' || st === 'solid';
+              if (isStandardCategory) {
                 setCategory(st as ElementCategory);
               }
             }}

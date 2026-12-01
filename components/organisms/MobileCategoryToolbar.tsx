@@ -67,10 +67,11 @@ export const MobileCategoryToolbar: React.FC<MobileCategoryToolbarProps> = ({
       aria-label="Element Categories"
       className="bg-[#0f121d] border-t border-[#22273b] p-2 pb-3 flex flex-col gap-1.5 shadow-2xl select-none"
     >
-      <div
+      <button
+        type="button"
         id="active-element-banner"
         onClick={() => onOpenCategorySheet(selectedElement.category)}
-        className="flex items-center justify-between px-2.5 py-1 bg-[#161a28] border border-[#23293c] rounded-lg cursor-pointer active:bg-[#1c2234] transition-colors"
+        className="w-full text-left flex items-center justify-between px-2.5 py-1 bg-[#161a28] border border-[#23293c] rounded-lg cursor-pointer active:bg-[#1c2234] transition-colors"
       >
         <div className="flex items-center gap-2">
           <ColorSwatch color={selectedElement.color} size="sm" />
@@ -85,7 +86,7 @@ export const MobileCategoryToolbar: React.FC<MobileCategoryToolbarProps> = ({
           <span>Browse All</span>
           <ChevronUp className="w-3.5 h-3.5" />
         </div>
-      </div>
+      </button>
 
       <div className="grid grid-cols-4 gap-1.5">
         {CATEGORIES_ROW_1.map((cat) => (

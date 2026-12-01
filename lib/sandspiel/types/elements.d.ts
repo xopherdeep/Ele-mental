@@ -33,5 +33,6 @@ export interface ElementDefinition {
   freezeProduct: string | null;
   life: number;
   description: string;
+  opacity?: number;
   isCustom?: boolean;
 }

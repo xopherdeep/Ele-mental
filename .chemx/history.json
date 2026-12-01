@@ -1,0 +1,1262 @@
+[
+  {
+    "id": "audit-1790242095052",
+    "timestamp": "2026-09-24T09:28:15.052Z",
+    "health": {
+      "score": 52,
+      "grade": "F",
+      "label": "Severe Context Rot"
+    },
+    "aiSlop": {
+      "score": 89,
+      "grade": "B",
+      "label": "Low AI Residue",
+      "violationsCount": 4
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7574,
+      "avgLoc": 117,
+      "moleculeCount": 11,
+      "moleculeCompliantCount": 6,
+      "moleculeCompliantPct": 55,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 41,
+      "critical": 1,
+      "high": 8,
+      "medium": 31,
+      "low": 1
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62133,
+      "estimatedExcessTokens": 5708,
+      "potentialSavingsPct": 9,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.017,
+      "weeklyWastePerDev": 1.7,
+      "monthlyWastePerDev": 6.8
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 6,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "FAILED",
+        "violations": 5,
+        "critical": 1
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "WARN",
+        "violations": 9,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "WARN",
+        "violations": 11,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242101451",
+    "timestamp": "2026-09-24T09:28:21.451Z",
+    "health": {
+      "score": 52,
+      "grade": "F",
+      "label": "Severe Context Rot"
+    },
+    "aiSlop": {
+      "score": 89,
+      "grade": "B",
+      "label": "Low AI Residue",
+      "violationsCount": 4
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7574,
+      "avgLoc": 117,
+      "moleculeCount": 11,
+      "moleculeCompliantCount": 6,
+      "moleculeCompliantPct": 55,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 41,
+      "critical": 1,
+      "high": 8,
+      "medium": 31,
+      "low": 1
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62133,
+      "estimatedExcessTokens": 5708,
+      "potentialSavingsPct": 9,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.017,
+      "weeklyWastePerDev": 1.7,
+      "monthlyWastePerDev": 6.8
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 6,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "FAILED",
+        "violations": 5,
+        "critical": 1
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "WARN",
+        "violations": 9,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "WARN",
+        "violations": 11,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242112464",
+    "timestamp": "2026-09-24T09:28:32.464Z",
+    "health": {
+      "score": 52,
+      "grade": "F",
+      "label": "Severe Context Rot"
+    },
+    "aiSlop": {
+      "score": 89,
+      "grade": "B",
+      "label": "Low AI Residue",
+      "violationsCount": 4
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7574,
+      "avgLoc": 117,
+      "moleculeCount": 11,
+      "moleculeCompliantCount": 6,
+      "moleculeCompliantPct": 55,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 41,
+      "critical": 1,
+      "high": 8,
+      "medium": 31,
+      "low": 1
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62133,
+      "estimatedExcessTokens": 5708,
+      "potentialSavingsPct": 9,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.017,
+      "weeklyWastePerDev": 1.7,
+      "monthlyWastePerDev": 6.8
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 6,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "FAILED",
+        "violations": 5,
+        "critical": 1
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 1,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "WARN",
+        "violations": 9,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "WARN",
+        "violations": 11,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242323874",
+    "timestamp": "2026-09-24T09:32:03.874Z",
+    "health": {
+      "score": 73,
+      "grade": "C",
+      "label": "Monolithic Drift"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7597,
+      "avgLoc": 117,
+      "moleculeCount": 11,
+      "moleculeCompliantCount": 6,
+      "moleculeCompliantPct": 55,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 21,
+      "critical": 0,
+      "high": 4,
+      "medium": 17,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62393,
+      "estimatedExcessTokens": 5708,
+      "potentialSavingsPct": 9,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.017,
+      "weeklyWastePerDev": 1.7,
+      "monthlyWastePerDev": 6.8
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 6,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "WARN",
+        "violations": 11,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242360246",
+    "timestamp": "2026-09-24T09:32:40.246Z",
+    "health": {
+      "score": 85,
+      "grade": "B",
+      "label": "Moderately Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7597,
+      "avgLoc": 117,
+      "moleculeCount": 11,
+      "moleculeCompliantCount": 6,
+      "moleculeCompliantPct": 55,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 10,
+      "critical": 0,
+      "high": 4,
+      "medium": 6,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 1,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 1
+    },
+    "tokens": {
+      "estimatedTokens": 62393,
+      "estimatedExcessTokens": 5708,
+      "potentialSavingsPct": 9,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.017,
+      "weeklyWastePerDev": 1.7,
+      "monthlyWastePerDev": 6.8
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 6,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242464750",
+    "timestamp": "2026-09-24T09:34:24.750Z",
+    "health": {
+      "score": 89,
+      "grade": "B",
+      "label": "Moderately Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 65,
+      "totalLoc": 7579,
+      "avgLoc": 117,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 7,
+      "moleculeCompliantPct": 88,
+      "hookCount": 95
+    },
+    "violations": {
+      "total": 6,
+      "critical": 0,
+      "high": 4,
+      "medium": 2,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 1,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 1
+    },
+    "tokens": {
+      "estimatedTokens": 62299,
+      "estimatedExcessTokens": 2992,
+      "potentialSavingsPct": 5,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0.009,
+      "weeklyWastePerDev": 0.9,
+      "monthlyWastePerDev": 3.6
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "WARN",
+        "violations": 2,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242642150",
+    "timestamp": "2026-09-24T09:37:22.150Z",
+    "health": {
+      "score": 92,
+      "grade": "A",
+      "label": "Highly Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 68,
+      "totalLoc": 7725,
+      "avgLoc": 114,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 75
+    },
+    "violations": {
+      "total": 4,
+      "critical": 0,
+      "high": 3,
+      "medium": 1,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62884,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242650387",
+    "timestamp": "2026-09-24T09:37:30.387Z",
+    "health": {
+      "score": 92,
+      "grade": "A",
+      "label": "Highly Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 68,
+      "totalLoc": 7725,
+      "avgLoc": 114,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 75
+    },
+    "violations": {
+      "total": 4,
+      "critical": 0,
+      "high": 3,
+      "medium": 1,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 62884,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242766490",
+    "timestamp": "2026-09-24T09:39:26.490Z",
+    "health": {
+      "score": 91,
+      "grade": "A",
+      "label": "Highly Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 73,
+      "totalLoc": 7984,
+      "avgLoc": 109,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 107
+    },
+    "violations": {
+      "total": 4,
+      "critical": 0,
+      "high": 4,
+      "medium": 0,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 64918,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242773092",
+    "timestamp": "2026-09-24T09:39:33.092Z",
+    "health": {
+      "score": 91,
+      "grade": "A",
+      "label": "Highly Modular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 73,
+      "totalLoc": 7984,
+      "avgLoc": 109,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 107
+    },
+    "violations": {
+      "total": 4,
+      "critical": 0,
+      "high": 4,
+      "medium": 0,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 64918,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "WARN",
+        "violations": 4,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242794481",
+    "timestamp": "2026-09-24T09:39:54.481Z",
+    "health": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Crystalline Molecular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 73,
+      "totalLoc": 7984,
+      "avgLoc": 109,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 67
+    },
+    "violations": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 64743,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  },
+  {
+    "id": "audit-1790242939542",
+    "timestamp": "2026-09-24T09:42:19.542Z",
+    "health": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Crystalline Molecular"
+    },
+    "aiSlop": {
+      "score": 100,
+      "grade": "A+",
+      "label": "Pure Artisanal",
+      "violationsCount": 0
+    },
+    "metrics": {
+      "scannedFiles": 73,
+      "totalLoc": 7985,
+      "avgLoc": 109,
+      "moleculeCount": 8,
+      "moleculeCompliantCount": 8,
+      "moleculeCompliantPct": 100,
+      "hookCount": 67
+    },
+    "violations": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "monoliths": {
+      "total": 0,
+      "extreme": 0,
+      "severe": 0,
+      "warning": 0
+    },
+    "tokens": {
+      "estimatedTokens": 64727,
+      "estimatedExcessTokens": 56,
+      "potentialSavingsPct": 0,
+      "riskLevel": "LOW",
+      "pricingModel": "Frontier Blended ($3.00/1M)",
+      "costPerMillion": 3,
+      "excessCostPerPass": 0,
+      "weeklyWastePerDev": 0,
+      "monthlyWastePerDev": 0
+    },
+    "pillars": {
+      "Line Budgets & Monolith Decomposition": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Control Flow & Boolean Logic": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Reactivity & Composable Contracts": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Type Architecture & Data Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Design System & Styling Hygiene": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Timers & Macro-Task Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Global Hygiene & Typography": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Accessibility & Semantic Integrity": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Security & Content Safety": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Testing Discipline": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      },
+      "Naming Conventions": {
+        "status": "PASSED",
+        "violations": 0,
+        "critical": 0
+      }
+    }
+  }
+]

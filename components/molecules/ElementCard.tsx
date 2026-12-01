@@ -22,7 +22,15 @@ export const ElementCard: React.FC<ElementCardProps> = ({
   return (
     <div
       id={`element-btn-${element.key}`}
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(element)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(element);
+        }
+      }}
       className={`group relative flex items-center gap-2 p-1.5 rounded-md cursor-pointer transition-all border select-none ${
         isSelected
           ? 'bg-[#252c42] border-blue-400 shadow-[0_0_12px_rgba(79,142,255,0.25)]'

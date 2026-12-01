@@ -33,6 +33,7 @@ export class SimulationEngine {
 
   private inspectX = -1;
   private inspectY = -1;
+  private isInspecting = false;
 
   private frameCount = 0;
   private lastFpsUpdate = 0;
@@ -79,8 +80,8 @@ export class SimulationEngine {
       });
 
       this.startLoop();
-    } catch (err) {
-      console.warn('Failed to start Web Worker, physics falling back', err);
+    } catch {
+      this.worker = null;
     }
   }
 
@@ -208,7 +209,11 @@ export class SimulationEngine {
     this.isDrawing = false;
     this.inspectX = -1;
     this.inspectY = -1;
-    this.onInspectCallback?.(null);
+    const shouldResetInspect = this.isInspecting;
+    if (shouldResetInspect) {
+      this.isInspecting = false;
+      this.onInspectCallback?.(null);
+    }
   }
 
   private sendPaintStroke(x0: number, y0: number, x1: number, y1: number): void {
@@ -235,7 +240,9 @@ export class SimulationEngine {
 
       if (this.worker && !this.pendingWorkerStep) {
         const isForced = this.forceNextStep;
-        if (isForced || !this.paused || this.isDrawing) {
+        const isSimulationActive = !this.paused || this.isDrawing;
+        const shouldExecuteStep = isForced || isSimulationActive;
+        if (shouldExecuteStep) {
           this.pendingWorkerStep = true;
           this.forceNextStep = false;
           this.worker.postMessage({
@@ -260,44 +267,56 @@ export class SimulationEngine {
     if (msg.type === 'frame') {
       this.pendingWorkerStep = false;
 
-      // Put pixel buffer directly to canvas
-      if (this.ctx && this.imgData && msg.pixelBuffer) {
+      const hasPixelData = Boolean(this.ctx && this.imgData && msg.pixelBuffer);
+      if (hasPixelData) {
         const u8View = new Uint8ClampedArray(msg.pixelBuffer.buffer);
-        this.imgData.data.set(u8View);
-        this.ctx.putImageData(this.imgData, 0, 0);
+        this.imgData!.data.set(u8View);
+        this.ctx!.putImageData(this.imgData!, 0, 0);
       }
 
-      // FPS calculation
       this.frameCount++;
       const now = performance.now();
-      if (now - this.lastFpsUpdate >= 500) {
+      const shouldUpdateTelemetry = now - this.lastFpsUpdate >= 350;
+      if (shouldUpdateTelemetry) {
         this.currentFps = Math.round((this.frameCount * 1000) / (now - this.lastFpsUpdate));
         this.frameCount = 0;
         this.lastFpsUpdate = now;
+
+        const hasStatsCallback = Boolean(this.onFrameCallback && msg.stats);
+        if (hasStatsCallback) {
+          this.onFrameCallback!({
+            fps: this.currentFps,
+            particleCount: msg.stats.particleCount || 0,
+            stepTimeMs: Math.round((msg.stats.stepTimeMs || 0) * 10) / 10,
+            renderTimeMs: Math.round((msg.stats.renderTimeMs || 0) * 10) / 10,
+            isWorkerActive: true,
+          });
+        }
       }
 
-      if (this.onFrameCallback && msg.stats) {
-        this.onFrameCallback({
-          fps: this.currentFps,
-          particleCount: msg.stats.particleCount || 0,
-          stepTimeMs: Math.round((msg.stats.stepTimeMs || 0) * 10) / 10,
-          renderTimeMs: Math.round((msg.stats.renderTimeMs || 0) * 10) / 10,
-          isWorkerActive: true,
-        });
-      }
-
-      // Inspect data
-      if (this.onInspectCallback && msg.inspector) {
-        const el = getElement(msg.inspector.elementId);
-        this.onInspectCallback({
-          x: msg.inspector.x,
-          y: msg.inspector.y,
-          element: el.id === 0 ? null : el,
-          temperature: msg.inspector.temp,
-          pressure: 1.0,
-          vx: msg.inspector.vx,
-          vy: msg.inspector.vy,
-        });
+      const hasInspectCallback = Boolean(this.onInspectCallback);
+      if (hasInspectCallback) {
+        const hasInspectorPayload = Boolean(msg.inspector);
+        if (hasInspectorPayload) {
+          this.isInspecting = true;
+          const element = getElement(msg.inspector.elementId);
+          const inspectedElement = element.id === 0 ? null : element;
+          this.onInspectCallback!({
+            x: msg.inspector.x,
+            y: msg.inspector.y,
+            element: inspectedElement,
+            temperature: msg.inspector.temp,
+            pressure: 1.0,
+            vx: msg.inspector.vx,
+            vy: msg.inspector.vy,
+          });
+        } else {
+          const wasPreviouslyInspecting = this.isInspecting;
+          if (wasPreviouslyInspecting) {
+            this.isInspecting = false;
+            this.onInspectCallback!(null);
+          }
+        }
       }
     }
   }

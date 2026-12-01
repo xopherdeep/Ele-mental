@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { X, Sliders, Beaker, Trash2, Check } from 'lucide-react';
-import { ElementDefinition, ElementCategory, ElementState, ReactionEffect } from '../../lib/sandspiel/types';
+import { ElementDefinition } from '../../lib/sandspiel/types';
 import { customElementStore } from '../../lib/sandspiel/custom-element-store';
 import { Button } from '../atoms/Button';
 import { ColorSwatch } from '../atoms/ColorSwatch';
 import { ElementPropertiesTab } from './custom-element/ElementPropertiesTab';
 import { ElementReactionsTab } from './custom-element/ElementReactionsTab';
+import { useCustomElementEditor } from '../../hooks/useCustomElementEditor';
 
 export interface CustomElementModalProps {
   isOpen: boolean;
@@ -22,122 +23,29 @@ export const CustomElementModal: React.FC<CustomElementModalProps> = ({
   onClose,
   onSave,
 }) => {
-  const [activeTab, setActiveTab] = useState<'properties' | 'reactions'>('properties');
-
-  const [name, setName] = useState(elementToEdit?.name || 'Magma Jelly');
-  const [category, setCategory] = useState<ElementCategory>(elementToEdit?.category || 'liquid');
-  const [state, setState] = useState<ElementState>(elementToEdit?.state || 'liquid');
-  const [colorR, setColorR] = useState(elementToEdit?.color[0] ?? 250);
-  const [colorG, setColorG] = useState(elementToEdit?.color[1] ?? 80);
-  const [colorB, setColorB] = useState(elementToEdit?.color[2] ?? 120);
-  const [colorVariance, setColorVariance] = useState(elementToEdit?.colorVariance ?? 15);
-  const [density, setDensity] = useState(elementToEdit?.density ?? 1100);
-  const [viscosity, setViscosity] = useState(elementToEdit?.viscosity ?? 3);
-  const [flammability, setFlammability] = useState(elementToEdit ? Math.round(elementToEdit.flammability * 100) : 40);
-  const [burnTemp, setBurnTemp] = useState(elementToEdit?.burnTemp ?? 300);
-  const [defaultTemp] = useState(elementToEdit?.defaultTemp ?? 25);
-  const [boilingPoint, setBoilingPoint] = useState(elementToEdit?.boilingPoint ?? 180);
-  const [boilProduct, setBoilProduct] = useState(elementToEdit?.boilProduct || 'fire');
-  const [freezingPoint, setFreezingPoint] = useState(elementToEdit?.freezingPoint ?? -10);
-  const [freezeProduct, setFreezeProduct] = useState(elementToEdit?.freezeProduct || 'wall');
-  const [electricalConductivity, setElectricalConductivity] = useState(
-    elementToEdit ? Math.round(elementToEdit.electricalConductivity * 100) : 50
-  );
-  const [corrosiveness, setCorrosiveness] = useState(
-    elementToEdit ? Math.round(elementToEdit.corrosiveness * 100) : 0
-  );
-  const [description, setDescription] = useState(
-    elementToEdit?.description || 'Custom synthesised laboratory compound with unique thermodynamic qualities.'
-  );
-
-  const [rxReactantB, setRxReactantB] = useState('water');
-  const [rxResultA, setRxResultA] = useState('steam');
-  const [rxResultB, setRxResultB] = useState('wall');
-  const [rxChance, setRxChance] = useState(80);
-  const [rxHeatDelta, setRxHeatDelta] = useState(150);
-  const [rxPressure, setRxPressure] = useState(4);
-  const [rxEffect, setRxEffect] = useState<ReactionEffect>('explode');
+  const [editorState, editorActions] = useCustomElementEditor(elementToEdit || null, onSave, onClose);
+  const { activeTab, propsForm, rxForm, reactions } = editorState;
+  const { setActiveTab, updateProp, updateRx, saveElement, deleteElement, addReaction } = editorActions;
 
   if (!isOpen) return null;
-
-  const currentKey = elementToEdit?.key || name.toLowerCase().replace(/[^a-z0-9_]/g, '_') || 'custom_el';
-
-  const handleSave = () => {
-    if (!name.trim()) return;
-    const payload: Omit<ElementDefinition, 'id' | 'isCustom'> = {
-      key: currentKey,
-      name: name.trim(),
-      category,
-      state,
-      color: [colorR, colorG, colorB],
-      colorVariance,
-      density,
-      viscosity,
-      flammability: flammability / 100,
-      burnTemp,
-      defaultTemp,
-      heatConductivity: 0.5,
-      corrosiveness: corrosiveness / 100,
-      corrosionResistance: 0.5,
-      electricalConductivity: electricalConductivity / 100,
-      boilingPoint,
-      boilProduct: boilProduct || null,
-      freezingPoint,
-      freezeProduct: freezeProduct || null,
-      life: 0,
-      description: description.trim(),
-    };
-
-    let saved: ElementDefinition;
-    if (elementToEdit && elementToEdit.isCustom) {
-      customElementStore.updateCustomElement(elementToEdit.id, payload);
-      saved = { ...elementToEdit, ...payload };
-    } else {
-      saved = customElementStore.createCustomElement(payload);
-    }
-    onSave(saved);
-    onClose();
-  };
-
-  const handleDelete = () => {
-    if (elementToEdit && elementToEdit.isCustom) {
-      customElementStore.deleteCustomElement(elementToEdit.id);
-      onClose();
-    }
-  };
-
-  const handleAddReaction = () => {
-    customElementStore.addCustomReaction({
-      reactantA: currentKey,
-      reactantB: rxReactantB,
-      resultA: rxResultA || null,
-      resultB: rxResultB || null,
-      chance: rxChance / 100,
-      heatDelta: rxHeatDelta,
-      pressureDelta: rxPressure,
-      effect: rxEffect,
-      description: `${name} reacts with ${rxReactantB}`,
-    });
-  };
-
-  const currentReactions = customElementStore
-    .getAllReactions()
-    .filter((r) => r.reactantA === currentKey || r.reactantB === currentKey);
 
   return (
     <div
       id="custom-element-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
         id="custom-element-modal-content"
+        role="document"
         className="bg-[#12151f] border border-[#272d40] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#23293c] bg-[#171b28]">
           <div className="flex items-center gap-2.5">
-            <ColorSwatch color={[colorR, colorG, colorB]} size="lg" />
+            <ColorSwatch color={[propsForm.colorR, propsForm.colorG, propsForm.colorB]} size="lg" />
             <div>
               <h2 className="text-sm font-semibold font-mono text-[#e4e7f5] flex items-center gap-2">
                 {elementToEdit ? `Edit: ${elementToEdit.name}` : 'Element Property Synthesizer'}
@@ -184,70 +92,70 @@ export const CustomElementModal: React.FC<CustomElementModalProps> = ({
             }`}
           >
             <Beaker className="w-3.5 h-3.5" />
-            Chemical Reactions ({currentReactions.length})
+            Chemical Reactions ({reactions.length})
           </button>
         </div>
 
         <div className="p-5 max-h-[65vh] overflow-y-auto">
           {activeTab === 'properties' ? (
             <ElementPropertiesTab
-              name={name}
-              setName={setName}
-              state={state}
-              setState={setState}
-              setCategory={setCategory}
-              colorR={colorR}
-              setColorR={setColorR}
-              colorG={colorG}
-              setColorG={setColorG}
-              colorB={colorB}
-              setColorB={setColorB}
-              colorVariance={colorVariance}
-              setColorVariance={setColorVariance}
-              density={density}
-              setDensity={setDensity}
-              viscosity={viscosity}
-              setViscosity={setViscosity}
-              flammability={flammability}
-              setFlammability={setFlammability}
-              burnTemp={burnTemp}
-              setBurnTemp={setBurnTemp}
-              electricalConductivity={electricalConductivity}
-              setElectricalConductivity={setElectricalConductivity}
-              corrosiveness={corrosiveness}
-              setCorrosiveness={setCorrosiveness}
-              boilingPoint={boilingPoint}
-              setBoilingPoint={setBoilingPoint}
-              boilProduct={boilProduct}
-              setBoilProduct={setBoilProduct}
-              freezingPoint={freezingPoint}
-              setFreezingPoint={setFreezingPoint}
-              freezeProduct={freezeProduct}
-              setFreezeProduct={setFreezeProduct}
-              description={description}
-              setDescription={setDescription}
+              name={propsForm.name}
+              setName={(v) => updateProp('name', v)}
+              state={propsForm.state}
+              setState={(v) => updateProp('state', v)}
+              setCategory={(v) => updateProp('category', v)}
+              colorR={propsForm.colorR}
+              setColorR={(v) => updateProp('colorR', v)}
+              colorG={propsForm.colorG}
+              setColorG={(v) => updateProp('colorG', v)}
+              colorB={propsForm.colorB}
+              setColorB={(v) => updateProp('colorB', v)}
+              colorVariance={propsForm.colorVariance}
+              setColorVariance={(v) => updateProp('colorVariance', v)}
+              density={propsForm.density}
+              setDensity={(v) => updateProp('density', v)}
+              viscosity={propsForm.viscosity}
+              setViscosity={(v) => updateProp('viscosity', v)}
+              flammability={propsForm.flammability}
+              setFlammability={(v) => updateProp('flammability', v)}
+              burnTemp={propsForm.burnTemp}
+              setBurnTemp={(v) => updateProp('burnTemp', v)}
+              electricalConductivity={propsForm.electricalConductivity}
+              setElectricalConductivity={(v) => updateProp('electricalConductivity', v)}
+              corrosiveness={propsForm.corrosiveness}
+              setCorrosiveness={(v) => updateProp('corrosiveness', v)}
+              boilingPoint={propsForm.boilingPoint}
+              setBoilingPoint={(v) => updateProp('boilingPoint', v)}
+              boilProduct={propsForm.boilProduct}
+              setBoilProduct={(v) => updateProp('boilProduct', v)}
+              freezingPoint={propsForm.freezingPoint}
+              setFreezingPoint={(v) => updateProp('freezingPoint', v)}
+              freezeProduct={propsForm.freezeProduct}
+              setFreezeProduct={(v) => updateProp('freezeProduct', v)}
+              description={propsForm.description}
+              setDescription={(v) => updateProp('description', v)}
               allElements={allElements}
             />
           ) : (
             <ElementReactionsTab
-              name={name}
+              name={propsForm.name}
               allElements={allElements}
-              rxReactantB={rxReactantB}
-              setRxReactantB={setRxReactantB}
-              rxResultA={rxResultA}
-              setRxResultA={setRxResultA}
-              rxResultB={rxResultB}
-              setRxResultB={setRxResultB}
-              rxEffect={rxEffect}
-              setRxEffect={setRxEffect}
-              rxChance={rxChance}
-              setRxChance={setRxChance}
-              rxHeatDelta={rxHeatDelta}
-              setRxHeatDelta={setRxHeatDelta}
-              rxPressure={rxPressure}
-              setRxPressure={setRxPressure}
-              onAddReaction={handleAddReaction}
-              currentReactions={currentReactions}
+              rxReactantB={rxForm.rxReactantB}
+              setRxReactantB={(v) => updateRx('rxReactantB', v)}
+              rxResultA={rxForm.rxResultA}
+              setRxResultA={(v) => updateRx('rxResultA', v)}
+              rxResultB={rxForm.rxResultB}
+              setRxResultB={(v) => updateRx('rxResultB', v)}
+              rxEffect={rxForm.rxEffect}
+              setRxEffect={(v) => updateRx('rxEffect', v)}
+              rxChance={rxForm.rxChance}
+              setRxChance={(v) => updateRx('rxChance', v)}
+              rxHeatDelta={rxForm.rxHeatDelta}
+              setRxHeatDelta={(v) => updateRx('rxHeatDelta', v)}
+              rxPressure={rxForm.rxPressure}
+              setRxPressure={(v) => updateRx('rxPressure', v)}
+              onAddReaction={addReaction}
+              currentReactions={reactions}
               onDeleteReaction={(id) => customElementStore.deleteCustomReaction(id)}
             />
           )}
@@ -255,7 +163,7 @@ export const CustomElementModal: React.FC<CustomElementModalProps> = ({
 
         <div className="flex items-center justify-between px-5 py-3 border-t border-[#23293c] bg-[#171b28]">
           {elementToEdit && elementToEdit.isCustom ? (
-            <Button size="sm" variant="danger" onClick={handleDelete}>
+            <Button size="sm" variant="danger" onClick={deleteElement}>
               <Trash2 className="w-3.5 h-3.5" />
               Delete Element
             </Button>
@@ -267,7 +175,7 @@ export const CustomElementModal: React.FC<CustomElementModalProps> = ({
             <Button size="sm" variant="ghost" onClick={onClose}>
               Cancel
             </Button>
-            <Button id="save-custom-element-btn" size="sm" variant="primary" onClick={handleSave}>
+            <Button id="save-custom-element-btn" size="sm" variant="primary" onClick={saveElement}>
               <Check className="w-3.5 h-3.5" />
               {elementToEdit ? 'Save Changes' : 'Create Element'}
             </Button>

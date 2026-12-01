@@ -13,6 +13,14 @@ function step() {
   const elecId = 36;
   const voidId = 43;
   const cloneId = 42;
+  const steamId = 32;
+  const waterId = 10;
+  const plantId = 51;
+  const vineId = 52;
+  const fungusId = 53;
+  const seedId = 54;
+  const dirtId = 7;
+  const woodId = 2;
 
   const dirX = gravityX > 0 ? 1 : (gravityX < 0 ? -1 : 0);
   const dirY = gravityY > 0 ? 1 : (gravityY < 0 ? -1 : 0);
@@ -50,6 +58,15 @@ function step() {
           } else if (type === plasmaId) {
             types[idx] = (Math.random() < 0.5) ? fireId : 0;
             life[idx] = 30;
+          } else if (type === steamId) {
+            // Steam condensation decay: if cooled below boiling, condenses into fine water droplet
+            if (curTemp < 100 && Math.random() < 0.35) {
+              types[idx] = waterId;
+              temps[idx] = Math.min(curTemp, 85);
+              life[idx] = 0;
+            } else {
+              types[idx] = 0;
+            }
           } else {
             types[idx] = 0;
           }
@@ -121,6 +138,17 @@ function step() {
               life[nIdx] = 4;
               temps[nIdx] += 50;
               flags[nIdx] = currentTick;
+            }
+          }
+
+          if (type === steamId && nType !== 0 && elState[nType] !== 4) {
+            // Steam condenses rapidly against chilled solids or cold surfaces (ice, chilled glass, etc.)
+            if (temps[nIdx] <= 30 && Math.random() < 0.25) {
+              types[idx] = waterId;
+              temps[idx] = Math.min(temps[idx], 50);
+              life[idx] = 0;
+              flags[idx] = currentTick;
+              break;
             }
           }
         }
@@ -199,8 +227,11 @@ function step() {
       }
       if (reacted) continue;
 
-      // 6. Cellular Automata Movement
-      if (state === 1) continue; // Static Solid
+      // 6. Cellular Automata Movement & Biological Growth
+      if (state === 1) {
+        stepLivingFlora(type, curTemp, idx, x, y, neighbors, vineId, plantId, fungusId, waterId, dirtId, woodId);
+        continue;
+      }
 
       // Powder Movement
       if (state === 2) {
@@ -294,110 +325,23 @@ function step() {
             }
           }
         }
+
+        // Seed Germination
+        if (type === seedId) {
+          stepGerminateSeed(idx, x, y, neighbors, waterId, dirtId, plantId);
+        }
         continue;
       }
 
       // Liquid Movement
       if (state === 3) {
-        let moved = false;
-        if (dirY !== 0) {
-          const targetY = y + dirY;
-          if (targetY >= 0 && targetY < height) {
-            const belowIdx = targetY * width + x;
-            const belowType = types[belowIdx];
-            if (belowType === 0 || ((elState[belowType] === 2 || elState[belowType] === 3 || elState[belowType] === 4) && elDensity[belowType] < elDensity[type])) {
-              swap(idx, belowIdx);
-              flags[belowIdx] = currentTick;
-              moved = true;
-            } else {
-              // Diagonal down slip
-              const leftFirst = (currentTick + x) % 2 === 0;
-              const offsets = leftFirst ? [-1, 1] : [1, -1];
-              for (let o = 0; o < 2; o++) {
-                const ox = x + offsets[o];
-                if (ox >= 0 && ox < width) {
-                  const diagIdx = targetY * width + ox;
-                  const diagType = types[diagIdx];
-                  if (diagType === 0 || ((elState[diagType] === 2 || elState[diagType] === 3) && elDensity[diagType] < elDensity[type])) {
-                    swap(idx, diagIdx);
-                    flags[diagIdx] = currentTick;
-                    moved = true;
-                    break;
-                  }
-                }
-              }
-            }
-          }
-          if (moved) continue;
-
-          // Lateral dispersion
-          const visc = elViscosity[type];
-          const flowDir = (currentTick + y + x) % 2 === 0 ? 1 : -1;
-          const dirs = [flowDir, -flowDir];
-          for (let d = 0; d < 2; d++) {
-            const dir = dirs[d];
-            let maxDist = 0;
-            for (let s = 1; s <= visc; s++) {
-              const tx = x + dir * s;
-              if (tx < 0 || tx >= width) break;
-              const tIdx = y * width + tx;
-              const tType = types[tIdx];
-              if (tType === 0 || (elState[tType] === 3 && elDensity[tType] < elDensity[type])) {
-                maxDist = s;
-              } else {
-                break;
-              }
-            }
-            if (maxDist > 0) {
-              const destIdx = y * width + (x + dir * maxDist);
-              swap(idx, destIdx);
-              flags[destIdx] = currentTick;
-              break;
-            }
-          }
-        } else if (dirX !== 0) {
-          // Horizontal gravity liquid flow
-          const targetX = x + dirX;
-          if (targetX >= 0 && targetX < width) {
-            const sideIdx = y * width + targetX;
-            const sideType = types[sideIdx];
-            if (sideType === 0 || (elState[sideType] === 3 && elDensity[sideType] < elDensity[type])) {
-              swap(idx, sideIdx);
-              flags[sideIdx] = currentTick;
-              moved = true;
-            }
-          }
-          if (moved) continue;
-          const visc = elViscosity[type];
-          const flowDir = (currentTick + y + x) % 2 === 0 ? 1 : -1;
-          const dirs = [flowDir, -flowDir];
-          for (let d = 0; d < 2; d++) {
-            const dir = dirs[d];
-            let maxDist = 0;
-            for (let s = 1; s <= visc; s++) {
-              const ty = y + dir * s;
-              if (ty < 0 || ty >= height) break;
-              const tIdx = ty * width + x;
-              const tType = types[tIdx];
-              if (tType === 0 || (elState[tType] === 3 && elDensity[tType] < elDensity[type])) {
-                maxDist = s;
-              } else {
-                break;
-              }
-            }
-            if (maxDist > 0) {
-              const destIdx = (y + dir * maxDist) * width + x;
-              swap(idx, destIdx);
-              flags[destIdx] = currentTick;
-              break;
-            }
-          }
-        }
+        stepLiquid(idx, x, y, type, dirX, dirY);
         continue;
       }
 
-      // Gas Movement (Buoyant drift)
+      // Gas Movement (Buoyant drift & thermal billowing)
       if (state === 4) {
+        const isSteam = type === steamId;
         const gasRiseY = dirY !== 0 ? -dirY : 0;
         const gasRiseX = dirX !== 0 ? -dirX : 0;
         let moved = false;
@@ -405,38 +349,94 @@ function step() {
         if (gasRiseY !== 0) {
           const targetY = y + gasRiseY;
           if (targetY >= 0 && targetY < height) {
-            const aboveIdx = targetY * width + x;
-            const aboveType = types[aboveIdx];
-            if (aboveType === 0 || (elState[aboveType] === 4 && elDensity[aboveType] > elDensity[type]) || elState[aboveType] === 3) {
-              swap(idx, aboveIdx);
-              flags[aboveIdx] = currentTick;
-              moved = true;
-            } else {
-              const randX = (Math.random() < 0.5) ? -1 : 1;
-              const diagX = x + randX;
-              if (diagX >= 0 && diagX < width) {
-                const dIdx = targetY * width + diagX;
-                const dType = types[dIdx];
-                if (dType === 0 || elState[dType] === 3) {
-                  swap(idx, dIdx);
-                  flags[dIdx] = currentTick;
-                  moved = true;
+            // Hot steam & buoyant vapors billow laterally while rising
+            const preferSpread = isSteam && Math.random() < 0.45;
+            const randFirst = (currentTick + x + y) % 2 === 0 ? 1 : -1;
+            const xOffsets = preferSpread ? [randFirst, -randFirst, 0] : [0, randFirst, -randFirst];
+
+            for (let oi = 0; oi < 3; oi++) {
+              const ox = x + xOffsets[oi];
+              if (ox < 0 || ox >= width) continue;
+              const targetIdx = targetY * width + ox;
+              const targetType = types[targetIdx];
+              const tState = elState[targetType];
+
+              // Rise into air, displace heavier gas, or bubble up through liquid
+              if (targetType === 0 || (tState === 4 && elDensity[targetType] > elDensity[type]) || tState === 3) {
+                swap(idx, targetIdx);
+                flags[targetIdx] = currentTick;
+                moved = true;
+
+                // Rapid bubble ascent through liquid
+                if (tState === 3 && isSteam && targetY + gasRiseY >= 0 && targetY + gasRiseY < height) {
+                  const above2Idx = (targetY + gasRiseY) * width + ox;
+                  const above2Type = types[above2Idx];
+                  if (above2Type === 0 || elState[above2Type] === 3) {
+                    swap(targetIdx, above2Idx);
+                    flags[above2Idx] = currentTick;
+                  }
                 }
+                break;
+              }
+            }
+
+            // If blocked at a ceiling or overhang by cooler solid matter, condense into water
+            if (!moved) {
+              const ceilingIdx = targetY * width + x;
+              const cType = types[ceilingIdx];
+              if (isSteam && cType !== 0 && elState[cType] !== 4 && temps[ceilingIdx] < 80) {
+                if (Math.random() < 0.3) {
+                  types[idx] = waterId;
+                  temps[idx] = Math.min(curTemp, 75);
+                  life[idx] = 0;
+                  flags[idx] = currentTick;
+                  continue;
+                }
+              }
+            }
+          }
+        } else if (gasRiseX !== 0) {
+          const targetX = x + gasRiseX;
+          if (targetX >= 0 && targetX < width) {
+            const preferSpread = isSteam && Math.random() < 0.45;
+            const randFirst = (currentTick + x + y) % 2 === 0 ? 1 : -1;
+            const yOffsets = preferSpread ? [randFirst, -randFirst, 0] : [0, randFirst, -randFirst];
+
+            for (let oi = 0; oi < 3; oi++) {
+              const oy = y + yOffsets[oi];
+              if (oy < 0 || oy >= height) continue;
+              const targetIdx = oy * width + targetX;
+              const targetType = types[targetIdx];
+              const tState = elState[targetType];
+
+              if (targetType === 0 || (tState === 4 && elDensity[targetType] > elDensity[type]) || tState === 3) {
+                swap(idx, targetIdx);
+                flags[targetIdx] = currentTick;
+                moved = true;
+                break;
               }
             }
           }
         }
         if (moved) continue;
 
-        // Brownian sideways dispersion
-        if (Math.random() < 0.6) {
+        // Brownian sideways dispersion & cloud puff expansion
+        const dispersionChance = isSteam ? 0.75 : 0.6;
+        if (Math.random() < dispersionChance) {
           const randDx = (Math.random() < 0.5) ? -1 : 1;
-          const sideX = x + randDx;
-          if (sideX >= 0 && sideX < width) {
+          const maxSpread = (isSteam && Math.random() < 0.4) ? 2 : 1;
+          for (let s = 1; s <= maxSpread; s++) {
+            const sideX = x + randDx * s;
+            if (sideX < 0 || sideX >= width) break;
             const sIdx = y * width + sideX;
             if (types[sIdx] === 0) {
               swap(idx, sIdx);
               flags[sIdx] = currentTick;
+              break;
+            } else if (types[sIdx] === type) {
+              continue;
+            } else {
+              break;
             }
           }
         }

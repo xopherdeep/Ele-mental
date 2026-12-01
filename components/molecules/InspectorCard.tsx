@@ -10,12 +10,12 @@ export interface InspectorCardProps {
 }
 
 export const InspectorCard: React.FC<InspectorCardProps> = ({ data, stats }) => {
-  const fpsColorClass =
-    stats.fps >= 50
-      ? 'text-emerald-400'
-      : stats.fps >= 30
-      ? 'text-amber-400'
-      : 'text-red-400';
+  let fpsColorClass = 'text-red-400';
+  if (stats.fps >= 50) {
+    fpsColorClass = 'text-emerald-400';
+  } else if (stats.fps >= 30) {
+    fpsColorClass = 'text-amber-400';
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 px-3 py-1.5 bg-[#12141d] border border-[#232839] rounded-lg text-xs font-mono text-[#8b93ad]">

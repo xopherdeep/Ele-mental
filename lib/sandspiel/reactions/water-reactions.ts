@@ -8,7 +8,7 @@ export const WATER_REACTIONS: ChemicalReaction[] = [
     resultA: 'steam',
     resultB: null,
     chance: 0.9,
-    heatDelta: -40,
+    heatDelta: 90,
     pressureDelta: 2,
     effect: 'spark',
     description: 'Water extinguishes fire and turns into rising steam vapor.',

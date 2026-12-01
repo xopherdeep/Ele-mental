@@ -1,218 +1,78 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
-import {
-  ElementDefinition,
-  SimulationStats,
-  InspectorData,
-  ViewMode,
-  BrushShape,
-  GravityMode,
-  PresetScene,
-} from '../lib/sandspiel/types';
-import { BASE_ELEMENTS, getElement, getElementByKey } from '../lib/sandspiel/elements';
-import { customElementStore } from '../lib/sandspiel/custom-element-store';
-import { SimulationEngine } from '../lib/sandspiel/simulation-engine';
-import { PRESET_SCENES } from '../lib/sandspiel/presets';
-
-const SIM_WIDTH = 220;
-const SIM_HEIGHT = 150;
+import { useEffect, useMemo } from 'react';
+import { useSimulationToolState } from './useSimulationToolState';
+import { useSimulationControlsState } from './useSimulationControlsState';
+import { useSimulationEngineSession } from './useSimulationEngineSession';
 
 export function useSandspielSimulation() {
-  const [allElements, setAllElements] = useState<ElementDefinition[]>(() =>
-    customElementStore.getAllElements()
-  );
-  const [selectedElement, setSelectedElement] = useState<ElementDefinition>(
-    () => getElementByKey('sand') || BASE_ELEMENTS[6]
-  );
-  const [isPaused, setIsPaused] = useState(false);
-  const [simSpeed, setSimSpeed] = useState(1);
-  const [viewMode, setViewMode] = useState<ViewMode>('natural');
-  const [gravityMode, setGravityMode] = useState<GravityMode>('normal');
-  const [brushSize, setBrushSize] = useState(3);
-  const [brushShape, setBrushShape] = useState<BrushShape>('circle');
-  const [isEraser, setIsEraser] = useState(false);
-  const [ambientTemp, setAmbientTemp] = useState(22);
-
-  const [stats, setStats] = useState<SimulationStats>({
-    fps: 60,
-    particleCount: 0,
-    stepTimeMs: 0,
-    renderTimeMs: 0,
-    isWorkerActive: true,
+  const [toolState, toolActions] = useSimulationToolState();
+  const [controls, controlActions] = useSimulationControlsState();
+  const [telemetry, engineActions] = useSimulationEngineSession({
+    onElementsUpdated: toolActions.setAllElements,
   });
-  const [inspectorData, setInspectorData] = useState<InspectorData | null>(null);
-
-  const engineRef = useRef<SimulationEngine | null>(null);
-
-  const initCanvas = useCallback((canvasEl: HTMLCanvasElement) => {
-    if (engineRef.current) return;
-    const simEngine = new SimulationEngine({
-      width: SIM_WIDTH,
-      height: SIM_HEIGHT,
-      onFrame: (newStats) => setStats(newStats),
-      onInspect: (data) => setInspectorData(data),
-    });
-
-    simEngine.init(
-      canvasEl,
-      customElementStore.getAllElements(),
-      customElementStore.getAllReactions()
-    );
-    const defaultScene = PRESET_SCENES[1];
-    const setup = defaultScene.setup(SIM_WIDTH, SIM_HEIGHT);
-    simEngine.loadState(setup.types, setup.temps);
-
-    engineRef.current = simEngine;
-  }, []);
 
   useEffect(() => {
-    const unsub = customElementStore.subscribe(() => {
-      const updatedElements = customElementStore.getAllElements();
-      setAllElements(updatedElements);
-      engineRef.current?.updateRegistry(updatedElements, customElementStore.getAllReactions());
-    });
+    engineActions.syncActiveElement(toolState.selectedElement.id, toolState.isEraser);
+    engineActions.syncBrush(toolState.brushSize, toolState.brushShape);
+    engineActions.syncPause(controls.isPaused);
+    engineActions.syncSpeed(controls.simSpeed);
+    engineActions.syncViewMode(controls.viewMode);
+    engineActions.syncGravity(controls.gravityMode);
+    engineActions.syncAmbientTemp(controls.ambientTemp);
+  }, [
+    toolState.selectedElement.id,
+    toolState.isEraser,
+    toolState.brushSize,
+    toolState.brushShape,
+    controls.isPaused,
+    controls.simSpeed,
+    controls.viewMode,
+    controls.gravityMode,
+    controls.ambientTemp,
+    engineActions,
+  ]);
 
-    return () => {
-      unsub();
-      engineRef.current?.destroy();
-      engineRef.current = null;
-    };
-  }, []);
+  const state = useMemo(
+    () => ({
+      allElements: toolState.allElements,
+      selectedElement: toolState.selectedElement,
+      isEraser: toolState.isEraser,
+      brushSize: toolState.brushSize,
+      brushShape: toolState.brushShape,
+      eraserElement: toolState.eraserElement,
+      isPaused: controls.isPaused,
+      simSpeed: controls.simSpeed,
+      viewMode: controls.viewMode,
+      gravityMode: controls.gravityMode,
+      ambientTemp: controls.ambientTemp,
+      stats: telemetry.stats,
+      inspectorData: telemetry.inspectorData,
+    }),
+    [toolState, controls, telemetry]
+  );
 
-  useEffect(() => {
-    if (!engineRef.current) return;
-    if (isEraser) {
-      engineRef.current.setActiveElement(41);
-    } else {
-      engineRef.current.setActiveElement(selectedElement.id);
-    }
-  }, [selectedElement, isEraser]);
+  const actions = useMemo(
+    () => ({
+      setSelectedElement: toolActions.setSelectedElement,
+      setIsEraser: toolActions.setIsEraser,
+      setBrushSize: toolActions.setBrushSize,
+      setBrushShape: toolActions.setBrushShape,
+      togglePause: controlActions.togglePause,
+      changeSpeed: controlActions.changeSpeed,
+      changeViewMode: controlActions.changeViewMode,
+      cycleGravity: controlActions.cycleGravity,
+      adjustAmbientTemp: controlActions.adjustAmbientTemp,
+      initCanvas: engineActions.initCanvas,
+      stepOnce: engineActions.stepOnce,
+      clearCanvas: engineActions.clearCanvas,
+      loadPreset: engineActions.loadPreset,
+      exportScreenshot: engineActions.exportScreenshot,
+      pointerDown: engineActions.handlePointerDown,
+      pointerMove: engineActions.handlePointerMove,
+      pointerUp: engineActions.handlePointerUp,
+      pointerLeave: engineActions.handlePointerLeave,
+    }),
+    [toolActions, controlActions, engineActions]
+  );
 
-  useEffect(() => {
-    if (!engineRef.current) return;
-    engineRef.current.setBrushSize(brushSize);
-    engineRef.current.setBrushShape(brushShape);
-  }, [brushSize, brushShape]);
-
-  const togglePause = useCallback(() => {
-    setIsPaused((prev) => {
-      const next = !prev;
-      engineRef.current?.setPaused(next);
-      return next;
-    });
-  }, []);
-
-  const stepOnce = useCallback(() => {
-    engineRef.current?.stepOnce();
-  }, []);
-
-  const clearCanvas = useCallback(() => {
-    engineRef.current?.clear();
-  }, []);
-
-  const changeSpeed = useCallback((spd: number) => {
-    setSimSpeed(spd);
-    engineRef.current?.setSpeed(spd);
-  }, []);
-
-  const changeViewMode = useCallback((mode: ViewMode) => {
-    setViewMode(mode);
-    engineRef.current?.setViewMode(mode);
-  }, []);
-
-  const cycleGravity = useCallback(() => {
-    setGravityMode((prev) => {
-      let next: GravityMode = 'normal';
-      if (prev === 'normal') next = 'zero';
-      else if (prev === 'zero') next = 'inverted';
-      else if (prev === 'inverted') next = 'right';
-      else next = 'normal';
-
-      if (engineRef.current) {
-        if (next === 'normal') engineRef.current.setGravity(0, 1);
-        else if (next === 'zero') engineRef.current.setGravity(0, 0);
-        else if (next === 'inverted') engineRef.current.setGravity(0, -1);
-        else if (next === 'right') engineRef.current.setGravity(1, 0);
-      }
-      return next;
-    });
-  }, []);
-
-  const adjustAmbientTemp = useCallback((delta: number) => {
-    setAmbientTemp((prev) => {
-      const newTemp = Math.max(-50, Math.min(100, prev + delta));
-      engineRef.current?.setAmbientTemp(newTemp);
-      return newTemp;
-    });
-  }, []);
-
-  const loadPreset = useCallback((preset: PresetScene) => {
-    if (!engineRef.current) return;
-    const { types, temps } = preset.setup(SIM_WIDTH, SIM_HEIGHT);
-    engineRef.current.loadState(types, temps);
-  }, []);
-
-  const exportScreenshot = useCallback(() => {
-    if (!engineRef.current) return;
-    const dataUrl = engineRef.current.exportPng();
-    if (!dataUrl) return;
-
-    const link = document.createElement('a');
-    link.download = `sandspiel-snapshot-${Date.now()}.png`;
-    link.href = dataUrl;
-    link.click();
-  }, []);
-
-  const pointerDown = useCallback((x: number, y: number) => {
-    engineRef.current?.pointerDown(x, y);
-  }, []);
-
-  const pointerMove = useCallback((x: number, y: number) => {
-    engineRef.current?.pointerMove(x, y);
-  }, []);
-
-  const pointerUp = useCallback(() => {
-    engineRef.current?.pointerUp();
-  }, []);
-
-  const pointerLeave = useCallback(() => {
-    engineRef.current?.pointerLeave();
-  }, []);
-
-  return {
-    state: {
-      allElements,
-      selectedElement,
-      isPaused,
-      simSpeed,
-      viewMode,
-      gravityMode,
-      brushSize,
-      brushShape,
-      isEraser,
-      ambientTemp,
-      stats,
-      inspectorData,
-      eraserElement: getElement(41),
-    },
-    actions: {
-      setSelectedElement,
-      setIsEraser,
-      setBrushSize,
-      setBrushShape,
-      initCanvas,
-      togglePause,
-      stepOnce,
-      clearCanvas,
-      changeSpeed,
-      changeViewMode,
-      cycleGravity,
-      adjustAmbientTemp,
-      loadPreset,
-      exportScreenshot,
-      pointerDown,
-      pointerMove,
-      pointerUp,
-      pointerLeave,
-    },
-  };
+  return [state, actions] as const;
 }
